@@ -14,9 +14,10 @@ import {
 /**
  * Signed-in walkthrough of the portal, one block per role.
  *
- * These specs need the API at NEXT_PUBLIC_API_URL with the seeded accounts; when
- * it is unreachable each signed-in test skips rather than failing, so the guest
- * checks still run in a bare environment (and in CI).
+ * These specs need the API at NEXT_PUBLIC_API_URL with staging accounts supplied
+ * via E2E_ADMIN_EMAIL/PASSWORD and E2E_EMPLOYEE_EMAIL/PASSWORD; when those are
+ * absent each signed-in test skips rather than failing, so the guest checks still
+ * run in a bare environment (and in CI).
  */
 
 test.describe('guest surface', () => {
@@ -60,7 +61,7 @@ test.describe('guest surface', () => {
 
 test.describe('employee role', () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!(await signIn(page, EMPLOYEE)), 'Seeded employee account is unavailable')
+    test.skip(!(await signIn(page, EMPLOYEE)), 'Staging employee account is not configured')
   })
 
   test('sidebar offers only modules the role can read', async ({ page }) => {
@@ -132,7 +133,7 @@ test.describe('employee role', () => {
 
 test.describe('administrator role', () => {
   test.beforeEach(async ({ page }) => {
-    test.skip(!(await signIn(page, ADMIN)), 'Seeded administrator account is unavailable')
+    test.skip(!(await signIn(page, ADMIN)), 'Staging administrator account is not configured')
   })
 
   test('sidebar lists every module', async ({ page }) => {
@@ -176,10 +177,10 @@ test.describe('administrator role', () => {
     await closeDialog(page)
   })
 
-  test('audit trail shows real entries from the seeded database', async ({ page }) => {
+  test('audit trail shows real entries from the staging database', async ({ page }) => {
     await page.goto('/audit')
     await expect
-      .poll(() => tableRows(page), { message: 'audit trail is empty for a seeded database' })
+      .poll(() => tableRows(page), { message: 'audit trail is empty for a staging database' })
       .toBeGreaterThan(0)
   })
 

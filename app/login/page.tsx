@@ -45,17 +45,7 @@ export default function LoginPage() {
     }
   }
 
-  const handleDemoFill = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail)
-    setPassword(demoPass)
-    setLocalError('')
-    dispatch(clearAuthError())
-  }
-
   const displayError = localError || error
-  // Seeded logins are a development convenience. A production build must not
-  // advertise working credentials on the sign-in page.
-  const showDemoCredentials = process.env.NODE_ENV !== 'production'
 
   return (
     <div className="min-h-screen flex items-center justify-center auth-canvas px-4">
@@ -205,32 +195,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Demo Credentials Helper — development only */}
-        {showDemoCredentials && (
-        <div className="mt-6 bg-card/60 backdrop-blur border border-border rounded-xl p-4">
-          <p className="text-xs font-semibold text-foreground mb-3">
-            Database Seed Demo Credentials (Click to fill):
-          </p>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => handleDemoFill('admin@techcorp.com', 'Password123!')}
-              className="rounded border border-border/70 p-2 text-left press transition-colors hover:bg-foreground/5"
-            >
-              <p className="font-semibold text-foreground">Admin</p>
-              <p className="text-muted-foreground truncate">admin@techcorp.com</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoFill('hr@techcorp.com', 'Password123!')}
-              className="rounded border border-border/70 p-2 text-left press transition-colors hover:bg-foreground/5"
-            >
-              <p className="font-semibold text-foreground">HR Manager</p>
-              <p className="text-muted-foreground truncate">hr@techcorp.com</p>
-            </button>
-          </div>
-        </div>
-        )}
       </div>
     </div>
   )

@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * Browser smoke tests against a running frontend. The suite starts `next dev`
- * itself; sign-in flows additionally need the API at NEXT_PUBLIC_API_URL with
- * seeded users, and skip themselves when the login form cannot reach it.
+ * itself; signed-in flows additionally need the API at NEXT_PUBLIC_API_URL and a
+ * provisioned staging account, and skip themselves without E2E credentials.
  */
 export default defineConfig({
   testDir: './test/e2e',

@@ -45,9 +45,9 @@ const ALL_MODULES = Object.keys(MODULE_ACTION) as SidebarModule[]
 
 /**
  * Fallback for sessions whose payload carries no action list. The four role
- * names are the ones the backend seeds (`HR Portal Backend/src/utils/seed.ts`
+ * names are the ones the backend provisions (`HR Portal Backend/src/utils/accessControl.ts`
  * lines 221-224: Admin, HR, Manager, Employee); the grants mirror the action
- * modules each seeded role receives there. The server still authorises every
+ * modules each standard role receives there. The server still authorises every
  * request (`src/middlewares/authorize.middleware.ts`), so this only decides
  * what is worth showing.
  *
@@ -74,7 +74,7 @@ const ROLE_MODULES: Record<SeededRole, readonly SidebarModule[]> = {
 }
 
 /**
- * Fallback for role names that wrap one of the seeded words, e.g. a custom role
+ * Fallback for role names that wrap one of the standard words, e.g. a custom role
  * created through `POST /roles` called "HR Admin" or "Sales Manager". Ordered:
  * the first matching word decides.
  */

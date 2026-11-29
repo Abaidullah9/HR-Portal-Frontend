@@ -37,8 +37,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Signed-in specs skip when no API is reachable; the guest checks always
-      # run. To exercise the full suite, start the backend + Mongo and seed it
-      # before this step, or set E2E_BASE_URL to a running environment.
+      # run. To exercise the full suite, start the backend + Mongo, provision a
+      # staging organisation, and supply E2E_ADMIN_* and E2E_EMPLOYEE_* secrets
+      # before this step, or point E2E_BASE_URL at a running environment.
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

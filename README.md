@@ -14,10 +14,14 @@ Pairs with the [HR Portal Backend](https://github.com/Abaidullah9/HR-Portal-Back
 
 ## Deployment
 
-`Dockerfile` builds the app into a Next.js standalone image, and the workspace's
-`docker-compose.yml` runs it with the API and MongoDB. See `DEPLOYMENT.md`
-beside both repositories for the commands and the production checklist (cookie
-mode for split hostnames, build-time `NEXT_PUBLIC_API_URL`, proxy settings).
+`Dockerfile` builds the app into a Next.js standalone image. The versioned
+production stack lives in
+[`HR Portal Backend/deploy`](../HR%20Portal%20Backend/deploy/README.md): Caddy
+TLS, the API, authenticated MongoDB, monitoring and backups. The workspace
+compose file is local development only.
+
+`NEXT_PUBLIC_API_URL` is inlined at build time. Changing the public domain means
+rebuilding the image, not just restarting the container.
 
 ## Getting Started
 
@@ -64,14 +68,14 @@ Open [http://localhost:3000](http://localhost:3000) — you'll be redirected to 
 | `npm run lint` | Run ESLint |
 | `npm test` | Run Vitest once |
 | `npm run test:watch` | Run Vitest in watch mode |
-| `npm run test:e2e` | Playwright browser suite (`test/e2e`); signed-in specs need the seeded API |
+| `npm run test:e2e` | Playwright browser suite (`test/e2e`); signed-in specs need `E2E_*` staging credentials |
 
 ## Authentication
 
 Auth is **cookie-based**: on login the backend sets an httpOnly `accessToken` cookie, and every API request is sent with `credentials: 'include'` — no token is stored in `localStorage`.
 
 - `login` → POST `/users/login` (cookie set by backend)
-- `signup` → POST `/users/register`
+- `signup` → POST `/users/register` with the invite token from the email (open self-registration is refused)
 - `logout` → POST `/users/logout` (cookie cleared)
 - On app mount, `ProtectedWrapper` calls `/users/me` to restore the session
 
@@ -82,7 +86,7 @@ CORS must allow the frontend origin with credentials on the backend (already con
 | Route | Description |
 |---|---|
 | `/login` | Sign in |
-| `/signup` | Create an account |
+| `/signup` | Accept an invitation and set a password (open signup is disabled) |
 | `/` | Dashboard |
 | `/employees` | Employee directory + add employee |
 | `/attendance` | Attendance records |

@@ -1,13 +1,15 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
+// No default password: a signed-in spec only runs when the staging accounts are
+// supplied explicitly. The .invalid address still exercises the guest error path.
 export const ADMIN = {
-  email: process.env.E2E_ADMIN_EMAIL ?? 'admin@techcorp.com',
-  password: process.env.E2E_ADMIN_PASSWORD ?? 'Password123!',
+  email: process.env.E2E_ADMIN_EMAIL ?? 'admin@example.invalid',
+  password: process.env.E2E_ADMIN_PASSWORD ?? '',
 }
 
 export const EMPLOYEE = {
-  email: process.env.E2E_EMPLOYEE_EMAIL ?? 'employee@techcorp.com',
-  password: process.env.E2E_EMPLOYEE_PASSWORD ?? 'Password123!',
+  email: process.env.E2E_EMPLOYEE_EMAIL ?? 'employee@example.invalid',
+  password: process.env.E2E_EMPLOYEE_PASSWORD ?? '',
 }
 
 export const dialog = (page: Page) => page.locator('[role="dialog"]').first()
@@ -22,14 +24,15 @@ export async function visible(locator: Locator, timeout = 10_000): Promise<boole
 }
 
 /**
- * Signs in with seeded credentials. Returns false when the API is unreachable or
- * the account does not exist, so a signed-in test can skip instead of reporting
- * an application failure for a missing environment.
+ * Signs in with staging credentials. Returns false when they are not configured,
+ * the API is unreachable or the account does not exist, so a signed-in test can
+ * skip instead of reporting an application failure for a missing environment.
  */
 export async function signIn(
   page: Page,
   account: { email: string; password: string },
 ): Promise<boolean> {
+  if (!account.email || !account.password) return false
   await page.goto('/login')
   await page.getByLabel(/email/i).fill(account.email)
   await page.getByLabel(/password/i).fill(account.password)

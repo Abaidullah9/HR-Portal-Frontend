@@ -3,8 +3,8 @@ import { can, roleNameOf, type Capability } from './roles'
 import type { AuthUser } from '@/types/auth'
 
 /**
- * The role names below are the ones the backend actually seeds —
- * `HR Portal Backend/src/utils/seed.ts` lines 221-224:
+ * The role names below are the ones the backend actually provisions —
+ * `HR Portal Backend/src/utils/accessControl.ts`:
  *   { roleName: 'Admin' }, { roleName: 'HR' },
  *   { roleName: 'Manager' }, { roleName: 'Employee' }
  * The server compares them lowercased (`src/middlewares/auth.middleware.ts:82`,
@@ -45,7 +45,7 @@ describe('roleNameOf', () => {
   })
 })
 
-describe('seeded roles map to the modules granted in seed.ts', () => {
+describe('standard roles map to the modules granted in accessControl.ts', () => {
   it('gives Admin every capability', () => {
     expect(granted('Admin')).toEqual(CAPABILITIES)
   })
@@ -55,15 +55,15 @@ describe('seeded roles map to the modules granted in seed.ts', () => {
   })
 
   it('gives Manager the Employee and LeaveRequest modules but no payroll or recruitment', () => {
-    // seed.ts managerModules excludes Payroll and JobPosting.
+    // The Manager grant excludes Payroll and JobPosting.
     expect(granted('Manager')).toEqual(['manageEmployees', 'approveLeave'])
   })
 
-  it('gives Employee nothing, matching the seed excluding approveReject_LeaveRequest', () => {
+  it('gives Employee nothing, matching the grant excluding approveReject_LeaveRequest', () => {
     expect(granted('Employee')).toEqual([])
   })
 
-  it('recognises every seeded name in its seeded casing', () => {
+  it('recognises every standard name in its provisioned casing', () => {
     for (const role of SEEDED_ROLES) {
       const capabilities = granted(role)
       expect(capabilities.length > 0 || role === 'Employee').toBe(true)
@@ -83,7 +83,7 @@ describe('seeded roles map to the modules granted in seed.ts', () => {
   })
 })
 
-describe('wrapped role names fall back to the seeded word they contain', () => {
+describe('wrapped role names fall back to the standard word they contain', () => {
   it('treats "HR Admin" and "Human Resources" as HR', () => {
     expect(granted('HR Admin')).toEqual(CAPABILITIES)
     expect(granted('Human Resources')).toEqual(CAPABILITIES)

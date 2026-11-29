@@ -3,8 +3,8 @@ import { canView, type SidebarModule } from './roles'
 import type { AuthUser } from '@/types/auth'
 
 /**
- * Module visibility is derived from the seeded read permission lists in
- * `HR Portal Backend/src/utils/seed.ts` (roles at lines 221-224). Employee, for
+ * Module visibility is derived from the read permission lists in
+ * `HR Portal Backend/src/utils/accessControl.ts`. Employee, for
  * instance, receives only LeaveRequest, Feedback, Document and Attendance, and
  * HR receives no Attendance module at all.
  */
@@ -32,7 +32,7 @@ const withRole = (roleName: string) =>
 const visible = (roleName: string) =>
   MODULES.filter((module) => canView(withRole(roleName), module))
 
-describe('module visibility for the seeded roles', () => {
+describe('module visibility for the standard roles', () => {
   it('shows Admin every gated module', () => {
     expect(visible('Admin')).toEqual(MODULES)
   })

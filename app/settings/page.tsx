@@ -54,7 +54,7 @@ export default function SettingsPage() {
               <h3 className="mb-4 text-lg font-semibold text-foreground">Roles &amp; permissions</h3>
               <div className="panel flex flex-wrap items-center justify-between gap-3 p-6">
                 <p className="text-sm text-foreground/65">
-                  Choose which actions each role can perform without reseeding the database.
+                  Choose which actions each role can perform without a deployment.
                 </p>
                 <Link
                   href="/settings/roles"

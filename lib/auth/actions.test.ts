@@ -3,8 +3,8 @@ import { can, canView } from './roles'
 import type { AuthUser } from '@/types/auth'
 
 /**
- * These action names are the ones `HR Portal Backend/src/utils/seed.ts` assigns
- * to each seeded role (see the module lists around lines 200-224). GET /users/me
+ * These action names are the ones `HR Portal Backend/src/utils/accessControl.ts`
+ * assigns to each standard role. GET /users/me
  * now populates `roleId.actions`, so the client gates on exactly what the server
  * will allow instead of inferring it from the role label.
  */

@@ -23,7 +23,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/performance',
 }))
 
-// The seed's login id is not the employee document's id; the self endpoint
+// The fixture login id is not the employee document's id; the self endpoint
 // returns reviews already scoped to the employee, so no matching is needed.
 const USER_ID = '65f000000000000000000001'
 const EMPLOYEE_ID = '65f000000000000000000002'
