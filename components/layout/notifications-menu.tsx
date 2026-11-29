@@ -1,25 +1,19 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { Banknote, Bell, CalendarDays, CheckCheck, Clock, Star } from 'lucide-react'
+import { Bell, CheckCheck, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
+  clearNotifications,
   fetchNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   type AppNotification,
 } from '@/lib/api/notifications'
 import { useMenuNav } from '@/lib/hooks/use-menu-nav'
+import { ClearNotificationsConfirm } from './clear-notifications-confirm'
 import { ICON_BUTTON } from './icon-button'
-
-const ICONS = {
-  leave: CalendarDays,
-  payroll: Banknote,
-  attendance: Clock,
-  appraisal: Star,
-  system: Bell,
-} as const
+import { NotificationsList } from './notifications-list'
 
 /**
  * The header's bell. Entries are written server-side when something happens
@@ -35,6 +29,9 @@ export function NotificationsMenu({
 }) {
   const [items, setItems] = useState<AppNotification[]>([])
   const [readIds, setReadIds] = useState<string[]>([])
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [clearError, setClearError] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -68,6 +65,15 @@ export function NotificationsMenu({
     }
   }, [load])
 
+  // Closing the panel abandons an unconfirmed clear rather than leaving the
+  // destructive prompt waiting for the next visit.
+  useEffect(() => {
+    if (!open) {
+      setConfirmingClear(false)
+      setClearError('')
+    }
+  }, [open])
+
   const isUnread = (item: AppNotification) => !item.readAt && !readIds.includes(item._id)
   const unread = items.filter(isUnread)
 
@@ -89,6 +95,21 @@ export function NotificationsMenu({
     setReadIds((prev) => (prev.includes(item._id) ? prev : [...prev, item._id]))
     void markNotificationRead(item._id).catch(() => undefined)
     onOpenChange(false)
+  }
+
+  const clearAll = async () => {
+    setClearing(true)
+    setClearError('')
+    try {
+      await clearNotifications()
+      setItems([])
+      setReadIds([])
+      setConfirmingClear(false)
+    } catch {
+      setClearError('Could not clear notifications. Try again.')
+    } finally {
+      setClearing(false)
+    }
   }
 
   return (
@@ -122,55 +143,48 @@ export function NotificationsMenu({
         >
           <div className="flex items-center justify-between border-b edge px-3 py-2.5">
             <p className="text-sm font-semibold text-foreground">Notifications</p>
-            {unread.length > 0 && (
-              <button
-                type="button"
-                onClick={markAllRead}
-                className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium brand-text press transition-colors hover:bg-foreground/5"
-                role="menuitem"
-              >
-                <CheckCheck size={13} />
-                Mark all read
-              </button>
+            {!confirmingClear && (
+              <div className="flex items-center gap-0.5">
+                {unread.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium brand-text press transition-colors hover:bg-foreground/5"
+                    role="menuitem"
+                  >
+                    <CheckCheck size={13} />
+                    Mark all read
+                  </button>
+                )}
+                {items.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClearError('')
+                      setConfirmingClear(true)
+                    }}
+                    aria-label="Clear notifications"
+                    className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-foreground/65 press transition-colors hover:bg-foreground/5 hover:danger-text"
+                    role="menuitem"
+                  >
+                    <Trash2 size={13} />
+                    Clear
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto py-1">
-            {items.length === 0 ? (
-              <p role="status" className="px-3 py-6 text-center text-sm text-foreground/60">
-                You&apos;re all caught up.
-              </p>
-            ) : (
-              items.map((item) => {
-                const unreadItem = isUnread(item)
-                const Icon = ICONS[item.kind] ?? Bell
-                return (
-                  <Link
-                    key={item._id}
-                    href={item.href}
-                    role="menuitem"
-                    onClick={() => acknowledge(item)}
-                    className="flex items-start gap-3 rounded-xl px-3 py-2.5 press-sm transition-colors hover:bg-foreground/5"
-                  >
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg brand-tint brand-text border">
-                      <Icon size={15} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="wrap-anywhere block text-sm font-medium text-foreground">
-                        {item.title}
-                      </span>
-                      <span className="wrap-anywhere block text-xs text-foreground/65">
-                        {item.detail}
-                      </span>
-                    </span>
-                    {unreadItem && (
-                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[rgb(var(--brand-rgb))]" />
-                    )}
-                  </Link>
-                )
-              })
-            )}
-          </div>
+          {confirmingClear && (
+            <ClearNotificationsConfirm
+              busy={clearing}
+              error={clearError}
+              onCancel={() => setConfirmingClear(false)}
+              onConfirm={() => void clearAll()}
+            />
+          )}
+
+          <NotificationsList items={items} readIds={readIds} onAcknowledge={acknowledge} />
         </div>
       )}
     </div>

@@ -28,3 +28,8 @@ export async function markNotificationRead(id: string): Promise<void> {
 export async function markAllNotificationsRead(): Promise<void> {
   await apiClient.post('/notifications/read-all')
 }
+
+export async function clearNotifications(): Promise<number> {
+  const response = await apiClient.delete<{ deleted: number }>('/notifications')
+  return response.data?.deleted ?? 0
+}

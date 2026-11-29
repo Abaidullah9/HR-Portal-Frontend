@@ -119,4 +119,46 @@ describe('Header menus', () => {
     expect(notificationsPanel()).not.toBeNull()
     expect(bell).toHaveAttribute('aria-expanded', 'true')
   })
+
+  it('clears the feed only after the user confirms', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        data: [
+          {
+            _id: 'notification-1',
+            title: 'Leave request approved',
+            detail: 'Your annual leave was approved.',
+            href: '/leaves',
+            kind: 'leave',
+            createdAt: '2026-11-29T08:00:00.000Z',
+          },
+        ],
+        pagination: { total: 1, unread: 1 },
+      }),
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(
+      <Provider store={makeStore()}>
+        <Header onToggleSidebar={() => {}} />
+      </Provider>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /notifications/i }))
+    await screen.findByText('Leave request approved')
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear notifications' }))
+    expect(screen.getByText('Clear all notifications?')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear all' }))
+
+    await screen.findByText("You're all caught up.")
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/notifications'),
+      expect.objectContaining({ method: 'DELETE' }),
+    )
+  })
 })
