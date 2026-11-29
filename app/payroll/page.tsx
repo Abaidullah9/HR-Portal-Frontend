@@ -13,7 +13,7 @@ import { roleNameOf } from '@/lib/auth/roles'
 import { useAppDispatch, useAppSelector } from '@/lib/redux/store'
 import { fetchPayroll, updatePayrollStatus } from '@/lib/redux/slices/payrollSlice'
 import { downloadCsv, toCsv } from '@/lib/csv'
-import { formatMoney } from '@/lib/utils'
+import { formatMoney, localDateKey } from '@/lib/utils'
 import { PAGE_SIZE, PICKER_LIMIT } from '@/lib/api/page'
 import { fetchPayrollSummary, type PayrollSummary } from '@/lib/api/insights'
 import { GeneratePayrollDialog } from './generate-payroll-dialog'
@@ -115,7 +115,7 @@ export default function PayrollPage() {
         record.payslipNumber ?? '',
       ]),
     ]
-    downloadCsv(`payroll-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows))
+    downloadCsv(`payroll-${localDateKey()}.csv`, toCsv(rows))
     toast(`Exported ${all.length} record${all.length === 1 ? '' : 's'}`)
 
     // The thunk just loaded the whole ledger over this page; restore it.

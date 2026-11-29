@@ -6,13 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDialogA11y } from '@/lib/hooks/use-dialog-a11y'
 import { generatePayrollPeriod, type PayrollPeriodResult } from '@/lib/api/insights'
+import { localDateKey } from '@/lib/utils'
 
 const monthBounds = () => {
   const now = new Date()
-  const start = new Date(now.getFullYear(), now.getMonth(), 1)
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-  const iso = (date: Date) => date.toISOString().slice(0, 10)
-  return { start: iso(start), end: iso(end) }
+  return {
+    start: localDateKey(new Date(now.getFullYear(), now.getMonth(), 1)),
+    end: localDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  }
 }
 
 interface GeneratePayrollDialogProps {

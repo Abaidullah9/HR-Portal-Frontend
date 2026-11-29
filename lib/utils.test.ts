@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cn, formatDate, formatMoney, toSentenceCase } from './utils';
+import { cn, formatDate, formatMoney, localDateKey, toSentenceCase } from './utils';
 
 describe('cn utility', () => {
   it('should merge class names', () => {
@@ -37,6 +37,13 @@ describe('formatDate', () => {
 
   it('returns the raw value when it cannot be parsed', () => {
     expect(formatDate('not-a-date')).toBe('not-a-date');
+  });
+});
+
+describe('localDateKey', () => {
+  it('keeps the local calendar day instead of shifting to UTC', () => {
+    // 00:30 in Pakistan is still the previous day in UTC.
+    expect(localDateKey(new Date(2026, 10, 1, 0, 30))).toBe('2026-11-01');
   });
 });
 

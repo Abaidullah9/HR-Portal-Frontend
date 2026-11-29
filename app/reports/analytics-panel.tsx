@@ -7,12 +7,10 @@ import { StatCard } from '@/components/common/stat-card'
 import { ProgressBar } from '@/components/common/progress-bar'
 import { downloadCsv, toCsv } from '@/lib/csv'
 import { fetchAnalytics, type AnalyticsSummary } from '@/lib/api/analytics'
-import { toSentenceCase } from '@/lib/utils'
+import { formatMoney, localDateKey, toSentenceCase } from '@/lib/utils'
 
 const percent = (value: number | null) =>
   value === null ? '--' : `${Math.round(value * 100)}%`
-
-const money = (value: number) => `$${Math.round(value).toLocaleString()}`
 
 /** Horizontal bar with a label and value; the text carries the number, the bar is decoration. */
 function Bar({ label, value, max }: { label: string; value: number; max: number }) {
@@ -62,7 +60,7 @@ export function AnalyticsPanel() {
       ...data.leaveByType.map((entry) => ['Leave this year', entry.type, entry.approved]),
       ...data.payrollTrend.map((entry) => ['Payroll by period', entry.period, entry.totalNetPay]),
     ]
-    downloadCsv(`workforce-analytics-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows))
+    downloadCsv(`workforce-analytics-${localDateKey()}.csv`, toCsv(rows))
   }
 
   return (
@@ -89,7 +87,10 @@ export function AnalyticsPanel() {
           title="Payroll this period"
           value={
             data.payrollTrend.length > 0
-              ? money(data.payrollTrend[data.payrollTrend.length - 1]!.totalNetPay)
+              ? formatMoney(
+                  data.payrollTrend[data.payrollTrend.length - 1]!.totalNetPay,
+                  data.currency,
+                )
               : '--'
           }
           icon={Users}
@@ -139,7 +140,9 @@ export function AnalyticsPanel() {
               {data.payrollTrend.map((entry) => (
                 <div key={entry.period} className="flex justify-between gap-3">
                   <dt className="text-foreground/75">{entry.period}</dt>
-                  <dd className="tabular-nums text-foreground">{money(entry.totalNetPay)}</dd>
+                  <dd className="tabular-nums text-foreground">
+                    {formatMoney(entry.totalNetPay, data.currency)}
+                  </dd>
                 </div>
               ))}
             </dl>

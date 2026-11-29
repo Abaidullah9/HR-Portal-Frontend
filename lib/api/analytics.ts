@@ -1,6 +1,7 @@
 import { apiClient } from './client'
 
 export interface AnalyticsSummary {
+  currency?: string
   headcount: { total: number; active: number; inactive: number }
   departments: { name: string; count: number }[]
   employmentTypes: { type: string; count: number }[]

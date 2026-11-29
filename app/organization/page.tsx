@@ -136,7 +136,7 @@ export default function OrganizationPage() {
                       Manager:{' '}
                       {typeof dept.managerId === 'object' && dept.managerId !== null
                         ? dept.managerId.name
-                        : 'Assigned'}
+                        : 'Unassigned'}
                     </span>
                   </div>
                 </div>

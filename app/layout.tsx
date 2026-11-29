@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import StoreProvider from '@/lib/redux/provider'
 import { ProtectedWrapper } from '@/components/layout/protected-wrapper'
@@ -68,7 +67,6 @@ export default function RootLayout({
           </StoreProvider>
         </LanguageProvider>
         <ServiceWorkerRegister />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

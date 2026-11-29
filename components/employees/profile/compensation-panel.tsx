@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select'
 import { useToast } from '@/components/common/toast'
 import { recordCompensation, type EmployeeProfile } from '@/lib/api/profile'
-import { formatDate, toSentenceCase } from '@/lib/utils'
+import { formatDate, localDateKey, toSentenceCase } from '@/lib/utils'
 
 const REASONS = [
   { value: 'raise', label: 'Raise' },
@@ -33,7 +33,7 @@ export function CompensationPanel({ profile, canManage, onChanged }: Compensatio
   const toast = useToast()
   const { employee } = profile
   const [salary, setSalary] = useState('')
-  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10))
+  const [effectiveFrom, setEffectiveFrom] = useState(localDateKey())
   const [reason, setReason] = useState('raise')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)

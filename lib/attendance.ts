@@ -1,12 +1,12 @@
 import type { AttendanceRecord } from '@/types/attendance'
+import { localDateKey } from '@/lib/utils'
 
 /** Shift start, used to tell on-time arrivals from late ones. */
 export const LATE_AFTER = { hour: 9, minute: 15 }
 
 /** Local calendar day as YYYY-MM-DD, matching what <input type="date"> yields. */
 export function todayKey(date = new Date()): string {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-  return local.toISOString().slice(0, 10)
+  return localDateKey(date)
 }
 
 export function dayKey(value?: string): string {
